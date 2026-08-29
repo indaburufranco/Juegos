@@ -11,50 +11,79 @@
     const overlayRestart = document.getElementById('overlayRestart');
 
     const SIZE = 4;
+    const SLIDE_MS = 150; // debe coincidir con la duración de transición en style.css
     const STORAGE_KEY = '2048-best-score';
-    let board, score, best, gameOver, won, continued;
+    const DIRS = {
+        left: { dr: 0, dc: -1 },
+        right: { dr: 0, dc: 1 },
+        up: { dr: -1, dc: 0 },
+        down: { dr: 1, dc: 0 }
+    };
+
+    let grid;           // SIZE x SIZE de Tile|null
+    let tileEls;         // Map id -> elemento DOM (persiste entre movimientos para animar)
+    let score, best, gameOver, won, uid, animating;
 
     function loadBest() { return Number(localStorage.getItem(STORAGE_KEY)) || 0; }
     function saveBest(v) {
         try { localStorage.setItem(STORAGE_KEY, String(v)); } catch (e) { /* almacenamiento no disponible */ }
     }
 
-    function emptyBoard() {
-        return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+    function withinBounds(r, c) { return r >= 0 && r < SIZE && c >= 0 && c < SIZE; }
+
+    function createTile(r, c, value) {
+        return { id: uid++, r, c, value, mergedFrom: null };
     }
 
-    function emptyCells() {
-        const cells = [];
+    function emptyGrid() {
+        return Array.from({ length: SIZE }, () => Array(SIZE).fill(null));
+    }
+
+    function getAllTiles() {
+        const tiles = [];
         for (let r = 0; r < SIZE; r++) {
             for (let c = 0; c < SIZE; c++) {
-                if (board[r][c] === 0) cells.push([r, c]);
+                if (grid[r][c]) tiles.push(grid[r][c]);
             }
         }
-        return cells;
+        return tiles;
     }
 
-    function spawnTile() {
-        const cells = emptyCells();
-        if (cells.length === 0) return null;
-        const [r, c] = cells[Math.floor(Math.random() * cells.length)];
-        board[r][c] = Math.random() < 0.9 ? 2 : 4;
-        return [r, c];
+    function addRandomTile() {
+        const empties = [];
+        for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+                if (!grid[r][c]) empties.push([r, c]);
+            }
+        }
+        if (empties.length === 0) return null;
+        const [r, c] = empties[Math.floor(Math.random() * empties.length)];
+        const tile = createTile(r, c, Math.random() < 0.9 ? 2 : 4);
+        grid[r][c] = tile;
+        return tile;
     }
 
+    // =========================================
+    // JUEGO NUEVO
+    // =========================================
     function newGame() {
-        board = emptyBoard();
+        grid = emptyGrid();
+        tileEls = new Map();
+        gridEl.querySelectorAll('.tile').forEach(el => el.remove());
         score = 0;
         gameOver = false;
         won = false;
-        continued = false;
+        uid = 0;
+        animating = false;
         scoreEl.textContent = '0';
         overlay.classList.remove('show');
-        spawnTile();
-        spawnTile();
-        render([]);
+
+        const a = addRandomTile();
+        const b = addRandomTile();
+        if (a) createTileEl(a, { spawn: true });
+        if (b) createTileEl(b, { spawn: true });
     }
 
-    // Setup del fondo de celdas (una sola vez)
     function setupBackground() {
         gridEl.innerHTML = '';
         for (let i = 0; i < SIZE * SIZE; i++) {
@@ -64,111 +93,175 @@
         }
     }
 
-    function render(spawned) {
-        // saca los tiles existentes (deja las celdas de fondo)
-        gridEl.querySelectorAll('.tile').forEach(t => t.remove());
-
+    // =========================================
+    // POSICIONAMIENTO / RENDER
+    // =========================================
+    function cellRect(r, c) {
         const rect = gridEl.getBoundingClientRect();
         const gap = 10;
-        const cellSize = (rect.width - gap * (SIZE + 1)) / SIZE;
+        const size = (rect.width - gap * (SIZE + 1)) / SIZE;
+        return { top: gap + r * (size + gap), left: gap + c * (size + gap), size };
+    }
 
+    function styleTile(el, tile) {
+        const v = tile.value;
+        el.dataset.v = v > 2048 ? '2048' : String(v);
+        el.textContent = String(v);
+        el.style.fontSize = v >= 1024 ? '1.3rem' : v >= 128 ? '1.5rem' : '1.7rem';
+    }
+
+    function createTileEl(tile, { spawn, merge } = {}) {
+        const el = document.createElement('div');
+        el.className = 'tile' + (spawn ? ' spawn' : '') + (merge ? ' merged' : '');
+        el.dataset.id = tile.id;
+        const { top, left, size } = cellRect(tile.r, tile.c);
+        el.style.width = `${size}px`;
+        el.style.height = `${size}px`;
+        el.style.top = `${top}px`;
+        el.style.left = `${left}px`;
+        styleTile(el, tile);
+        gridEl.appendChild(el);
+        tileEls.set(tile.id, el);
+        return el;
+    }
+
+    function positionTileEl(tile) {
+        const el = tileEls.get(tile.id);
+        if (!el) { createTileEl(tile); return; }
+        const { top, left } = cellRect(tile.r, tile.c);
+        el.style.top = `${top}px`;
+        el.style.left = `${left}px`;
+    }
+
+    function repositionInstant() {
+        tileEls.forEach(el => { el.style.transition = 'none'; });
+        getAllTiles().forEach(positionTileEl);
+        // fuerza reflow antes de restaurar la transición
+        void gridEl.offsetWidth;
+        tileEls.forEach(el => { el.style.transition = ''; });
+    }
+
+    // =========================================
+    // LÓGICA DE MOVIMIENTO
+    // =========================================
+    function buildTraversals(vector) {
+        const rows = [...Array(SIZE).keys()];
+        const cols = [...Array(SIZE).keys()];
+        if (vector.dr === 1) rows.reverse();
+        if (vector.dc === 1) cols.reverse();
+        return { rows, cols };
+    }
+
+    function findFarthestPosition(r, c, vector) {
+        let pr = r, pc = c;
+        let nr = r + vector.dr, nc = c + vector.dc;
+        while (withinBounds(nr, nc) && !grid[nr][nc]) {
+            pr = nr; pc = nc;
+            nr += vector.dr; nc += vector.dc;
+        }
+        return { farthestR: pr, farthestC: pc, nextR: nr, nextC: nc };
+    }
+
+    function canMove() {
         for (let r = 0; r < SIZE; r++) {
             for (let c = 0; c < SIZE; c++) {
-                const v = board[r][c];
-                if (!v) continue;
-                const tile = document.createElement('div');
-                tile.className = 'tile';
-                const isSpawn = spawned.some(([sr, sc]) => sr === r && sc === c);
-                if (isSpawn) tile.classList.add('spawn');
-                tile.dataset.v = v > 2048 ? '2048' : String(v);
-                tile.textContent = String(v);
-                tile.style.width = `${cellSize}px`;
-                tile.style.height = `${cellSize}px`;
-                tile.style.top = `${gap + r * (cellSize + gap)}px`;
-                tile.style.left = `${gap + c * (cellSize + gap)}px`;
-                tile.style.fontSize = v >= 1024 ? '1.3rem' : v >= 128 ? '1.5rem' : '1.7rem';
-                gridEl.appendChild(tile);
+                if (!grid[r][c]) return true;
             }
         }
-        scoreEl.textContent = String(score);
-    }
-
-    function slideRowLeft(row) {
-        const filtered = row.filter(v => v !== 0);
-        const result = [];
-        let gained = 0;
-        for (let i = 0; i < filtered.length; i++) {
-            if (filtered[i] === filtered[i + 1]) {
-                const merged = filtered[i] * 2;
-                result.push(merged);
-                gained += merged;
-                if (merged >= 2048) won = true;
-                i++;
-            } else {
-                result.push(filtered[i]);
+        for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+                const v = grid[r][c].value;
+                if (c < SIZE - 1 && grid[r][c + 1].value === v) return true;
+                if (r < SIZE - 1 && grid[r + 1][c].value === v) return true;
             }
         }
-        while (result.length < SIZE) result.push(0);
-        return { row: result, gained, moved: JSON.stringify(row) !== JSON.stringify(result) };
-    }
-
-    function rotateBoard(b) {
-        // rota 90° en sentido horario
-        const n = b.length;
-        const res = emptyBoard();
-        for (let r = 0; r < n; r++) {
-            for (let c = 0; c < n; c++) {
-                res[c][n - 1 - r] = b[r][c];
-            }
-        }
-        return res;
+        return false;
     }
 
     function move(direction) {
-        if (gameOver) return;
-        let rotations = 0;
-        if (direction === 'up') rotations = 3;
-        else if (direction === 'right') rotations = 2;
-        else if (direction === 'down') rotations = 1;
-        // left = 0
-
-        let working = board;
-        for (let i = 0; i < rotations; i++) working = rotateBoard(working);
-
+        if (gameOver || animating) return;
+        const vector = DIRS[direction];
+        const traversals = buildTraversals(vector);
+        const removed = [];
         let moved = false;
         let gained = 0;
-        const newRows = working.map(row => {
-            const res = slideRowLeft(row);
-            if (res.moved) moved = true;
-            gained += res.gained;
-            return res.row;
-        });
 
-        let result = newRows;
-        // deshace la rotación (rotar 4 - rotations veces más)
-        for (let i = 0; i < (4 - rotations) % 4; i++) result = rotateBoard(result);
+        getAllTiles().forEach(t => { t.mergedFrom = null; });
+
+        traversals.rows.forEach(r => {
+            traversals.cols.forEach(c => {
+                const tile = grid[r][c];
+                if (!tile) return;
+                const { farthestR, farthestC, nextR, nextC } = findFarthestPosition(r, c, vector);
+                const nextTile = withinBounds(nextR, nextC) ? grid[nextR][nextC] : null;
+
+                if (nextTile && nextTile.value === tile.value && !nextTile.mergedFrom) {
+                    const merged = createTile(nextR, nextC, tile.value * 2);
+                    merged.mergedFrom = [tile, nextTile];
+                    grid[r][c] = null;
+                    grid[nextR][nextC] = merged;
+                    tile.r = nextR; tile.c = nextC; // para animar el deslizamiento hasta la celda destino
+                    removed.push(tile, nextTile);
+                    gained += merged.value;
+                    if (merged.value >= 2048) won = true;
+                    moved = true;
+                } else if (farthestR !== r || farthestC !== c) {
+                    grid[r][c] = null;
+                    grid[farthestR][farthestC] = tile;
+                    tile.r = farthestR; tile.c = farthestC;
+                    moved = true;
+                }
+            });
+        });
 
         if (!moved) return;
 
-        board = result;
         score += gained;
-        const spawnedAt = spawnTile();
-        render(spawnedAt ? [spawnedAt] : []);
-
-        if (won && !continued) {
-            gameOver = true;
-            overlayTitle.textContent = '¡Llegaste a 2048! 🎉';
-            overlayTitle.className = 'win';
-            overlayText.textContent = `Puntaje: ${score}. ¡Felicitaciones!`;
-            overlay.classList.add('show');
-        }
-
+        scoreEl.textContent = String(score);
         if (score > best) {
             best = score;
             saveBest(best);
             bestEl.textContent = String(best);
         }
 
+        animateMove(removed);
+    }
+
+    function animateMove(removed) {
+        animating = true;
+
+        // fase 1: desliza las fichas existentes (incluidas las que se van a fusionar) a su celda destino.
+        // OJO: la ficha nueva todavía no se sortea acá, para que esta pasada no la encuentre sin
+        // elemento propio y termine creándosela antes de tiempo (eso duplicaba fichas).
+        removed.forEach(positionTileEl);
+        getAllTiles().filter(t => !t.mergedFrom).forEach(positionTileEl);
+
+        // fase 2: tras el deslizamiento, reemplaza el par fusionado por la ficha nueva y recién ahí
+        // sortea y aparece la ficha nueva
+        setTimeout(() => {
+            removed.forEach(t => {
+                const el = tileEls.get(t.id);
+                if (el) { el.remove(); tileEls.delete(t.id); }
+            });
+            getAllTiles().filter(t => t.mergedFrom).forEach(t => createTileEl(t, { merge: true }));
+
+            const spawned = addRandomTile();
+            if (spawned) createTileEl(spawned, { spawn: true });
+
+            animating = false;
+            checkEndConditions();
+        }, SLIDE_MS);
+    }
+
+    function checkEndConditions() {
+        if (won) {
+            gameOver = true;
+            overlayTitle.textContent = '¡Llegaste a 2048! 🎉';
+            overlayTitle.className = 'win';
+            overlayText.textContent = `Puntaje: ${score}. ¡Felicitaciones!`;
+            overlay.classList.add('show');
+            return;
+        }
         if (!canMove()) {
             gameOver = true;
             overlayTitle.textContent = 'Sin movimientos';
@@ -178,18 +271,9 @@
         }
     }
 
-    function canMove() {
-        if (emptyCells().length > 0) return true;
-        for (let r = 0; r < SIZE; r++) {
-            for (let c = 0; c < SIZE; c++) {
-                const v = board[r][c];
-                if (c < SIZE - 1 && board[r][c + 1] === v) return true;
-                if (r < SIZE - 1 && board[r + 1][c] === v) return true;
-            }
-        }
-        return false;
-    }
-
+    // =========================================
+    // CONTROLES
+    // =========================================
     const KEY_MAP = {
         ArrowUp: 'up', KeyW: 'up',
         ArrowDown: 'down', KeyS: 'down',
@@ -224,14 +308,8 @@
     }, { passive: true });
 
     restartBtn.addEventListener('click', newGame);
-    overlayRestart.addEventListener('click', () => {
-        if (won && gameOver) {
-            // si ganó, "jugar de nuevo" reinicia; pero permitimos seguir jugando cerrando el overlay
-        }
-        newGame();
-    });
-
-    window.addEventListener('resize', () => render([]));
+    overlayRestart.addEventListener('click', newGame);
+    window.addEventListener('resize', () => { if (!animating) repositionInstant(); });
 
     best = loadBest();
     bestEl.textContent = String(best);

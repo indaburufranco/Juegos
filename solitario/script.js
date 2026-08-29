@@ -112,12 +112,51 @@
         return el;
     }
 
+    // Animación FLIP: registra la posición de cada carta (por su id, estable durante
+    // toda la partida) antes de redibujar, y las desliza suavemente desde ahí hasta su
+    // nueva posición en vez de que aparezcan de golpe en el lugar final.
+    function captureRects() {
+        const rects = new Map();
+        document.querySelectorAll('.card[data-id]').forEach(el => {
+            rects.set(el.dataset.id, el.getBoundingClientRect());
+        });
+        return rects;
+    }
+
+    function playFlip(oldRects) {
+        document.querySelectorAll('.card[data-id]').forEach(el => {
+            const id = el.dataset.id;
+            const oldRect = oldRects.get(id);
+            if (!oldRect) {
+                // carta que no existía antes (recién repartida o sacada del mazo): pop de entrada
+                el.classList.add('card-enter');
+                el.addEventListener('animationend', () => el.classList.remove('card-enter'), { once: true });
+                return;
+            }
+            const newRect = el.getBoundingClientRect();
+            const dx = oldRect.left - newRect.left;
+            const dy = oldRect.top - newRect.top;
+            if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+            el.style.transition = 'none';
+            el.style.transform = `translate(${dx}px, ${dy}px)`;
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    el.style.transition = 'transform 0.22s cubic-bezier(.2,.7,.3,1)';
+                    el.style.transform = '';
+                    el.addEventListener('transitionend', () => { el.style.transition = ''; }, { once: true });
+                });
+            });
+        });
+    }
+
     function render() {
+        const oldRects = captureRects();
         renderStock();
         renderWaste();
         renderFoundations();
         renderTableau();
         highlightSelection();
+        playFlip(oldRects);
     }
 
     function renderStock() {

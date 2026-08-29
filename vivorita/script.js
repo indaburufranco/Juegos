@@ -185,7 +185,7 @@
     overlayRestart.addEventListener('click', reset);
 
     speedSelect.addEventListener('change', () => {
-        const labels = { '140': 'Lenta', '100': 'Normal', '70': 'Rápida' };
+        const labels = { '200': 'Muy lenta', '170': 'Lenta', '140': 'Normal', '100': 'Rápida', '70': 'Muy rápida' };
         speedLabel.textContent = labels[speedSelect.value] || 'Normal';
         tickMs = Number(speedSelect.value);
         if (running) {

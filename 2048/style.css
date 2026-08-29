@@ -25,11 +25,11 @@
     border-radius: 6px;
     font-family: var(--font-display);
     font-weight: 700;
-    transition: top 0.12s ease, left 0.12s ease, transform 0.12s ease;
+    transition: top 0.15s cubic-bezier(.2,.7,.3,1), left 0.15s cubic-bezier(.2,.7,.3,1);
 }
 
-.tile.spawn { animation: tile-spawn 0.18s ease; }
-.tile.merged { animation: tile-merge 0.18s ease; }
+.tile.spawn { animation: tile-spawn 0.2s ease; }
+.tile.merged { animation: tile-merge 0.2s ease; }
 
 @keyframes tile-spawn {
     from { transform: scale(0.3); opacity: 0; }
