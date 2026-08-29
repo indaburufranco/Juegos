@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscaminas · Juegos de Franco Indaburu</title>
+    <meta name="description" content="Jugá al buscaminas clásico online, gratis y sin instalar nada, con tres niveles de dificultad.">
+    <meta name="theme-color" content="#12151c">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/shared.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="#juego" class="skip-link">Saltar al contenido</a>
+
+    <nav class="navbar">
+        <a href="../index.html" class="logo" aria-label="Inicio de Juegos">
+            <img src="../assets/logo.png" alt="Logo Franco Indaburu" class="logo-img">
+            <span class="logo-tag">franco<span class="path">.juegos</span></span>
+        </a>
+        <a href="../index.html" class="nav-back">← Todos los juegos</a>
+    </nav>
+
+    <main id="juego" class="game-shell">
+        <div class="game-header">
+            <span class="eyebrow">buscaminas.js</span>
+            <h1>💣 Buscaminas</h1>
+            <p>Clic izquierdo para descubrir, clic derecho (o mantener presionado en el celular) para marcar con una bandera.</p>
+        </div>
+
+        <div class="hud">
+            <div class="hud-item">🚩 Minas <strong id="minesLeft">10</strong></div>
+            <div class="hud-item">⏱ Tiempo <strong id="timer">0</strong>s</div>
+            <div class="hud-item" id="statusItem">🙂 Jugando</div>
+        </div>
+
+        <div class="board-frame">
+            <div class="controls-row">
+                <select id="difficultySelect" class="select-control" aria-label="Dificultad">
+                    <option value="easy">Fácil (9×9, 10 minas)</option>
+                    <option value="medium" selected>Media (12×12, 20 minas)</option>
+                    <option value="hard">Difícil (14×16, 40 minas)</option>
+                </select>
+                <button id="restartBtn" class="btn ghost" type="button">↻ Nueva partida</button>
+            </div>
+            <div id="grid" class="ms-grid" role="grid" aria-label="Tablero de buscaminas"></div>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay">
+        <div class="overlay-card">
+            <h2 id="overlayTitle">¡Boom!</h2>
+            <p id="overlayText">Pisaste una mina.</p>
+            <div class="overlay-actions">
+                <button class="btn" id="overlayRestart" type="button">Jugar de nuevo</button>
+                <a class="btn ghost" href="../index.html">Volver a Juegos</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p><a href="../index.html">← Todos los juegos</a> · Parte del <a href="https://portafolio-franco-indaburu.vercel.app/">portafolio de Franco Indaburu</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

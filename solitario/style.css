@@ -1,0 +1,116 @@
+.solitaire-shell { max-width: 900px; }
+
+.solitaire-board { align-items: stretch; overflow-x: auto; }
+
+.solitaire-top {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+}
+
+.pile-spacer { flex: 1; }
+
+.foundations { display: flex; gap: 0.6rem; }
+
+.pile {
+    width: 64px;
+    height: 90px;
+    border: 1.5px dashed var(--border);
+    border-radius: 8px;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.tableau {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    min-height: 260px;
+}
+
+.tableau-col {
+    width: 64px;
+    flex-shrink: 0;
+    position: relative;
+    min-height: 90px;
+}
+
+.card {
+    width: 64px;
+    height: 90px;
+    border-radius: 7px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 10px -4px rgba(0,0,0,0.5);
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: flex-start;
+    padding: 4px 5px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: box-shadow var(--transition), border-color var(--transition);
+}
+
+.card .rank { font-size: 0.85rem; line-height: 1; }
+.card .suit { font-size: 1.2rem; line-height: 1; margin-top: 2px; }
+.card .suit-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    opacity: 0.35;
+}
+
+.card.red { color: var(--danger); }
+.card.black { color: var(--text); }
+
+.card.back {
+    background:
+        repeating-linear-gradient(135deg, var(--bg-elevated-2) 0 6px, var(--bg-elevated) 6px 12px);
+    border-color: var(--border);
+    cursor: default;
+}
+
+.card.selected {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+    box-shadow: 0 0 14px rgba(94,234,212,0.5);
+}
+
+.card.dragging { opacity: 0.5; }
+
+.pile.drop-hover, .tableau-col.drop-hover .card:last-child, .tableau-col.drop-hover {
+    outline: 2px dashed var(--accent);
+    outline-offset: 2px;
+}
+
+.stock { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.stock .refresh-icon { color: var(--text-dim); font-size: 1.3rem; }
+.stock .card { position: static; }
+
+.foundation .suit-hint {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
+    font-size: 1.4rem;
+    opacity: 0.5;
+}
+
+@media (max-width: 640px) {
+    .pile, .card, .tableau-col { width: 42px; height: 60px; }
+    .card .rank { font-size: 0.65rem; }
+    .card .suit { font-size: 0.85rem; }
+    .card .suit-center { font-size: 1.1rem; }
+    .solitaire-top, .tableau { gap: 0.35rem; }
+}

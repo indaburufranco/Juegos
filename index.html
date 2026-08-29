@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Juegos · Franco Indaburu</title>
+    <meta name="description" content="Colección de mini-juegos hechos en HTML, CSS y JavaScript puro: vivorita, buscaminas, memoria, solitario y 2048.">
+    <meta name="theme-color" content="#12151c">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/png" href="assets/logo.png">
+    <link rel="apple-touch-icon" href="assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/shared.css">
+    <link rel="stylesheet" href="hub.css">
+</head>
+<body>
+    <a href="#juegos" class="skip-link">Saltar al contenido</a>
+
+    <nav class="navbar">
+        <a href="index.html" class="logo" aria-label="Inicio de Juegos">
+            <img src="assets/logo.png" alt="Logo Franco Indaburu" class="logo-img">
+            <span class="logo-tag">franco<span class="path">.juegos</span></span>
+        </a>
+        <a href="https://portafolio-franco-indaburu.vercel.app/" class="nav-back">← Volver al portafolio</a>
+    </nav>
+
+    <header class="hub-hero">
+        <span class="eyebrow">juegos/README.md</span>
+        <h1>Una pausa para <span class="accent">jugar</span>.</h1>
+        <p>Cinco juegos clásicos construidos desde cero con HTML, CSS y JavaScript puro — sin librerías, sin frameworks. Cada uno guarda tu mejor puntaje en este navegador.</p>
+    </header>
+
+    <main id="juegos" class="games-grid">
+        <a class="game-card" href="vivorita/index.html">
+            <div class="game-card-icon" style="--card-color:#5eead4;">🐍</div>
+            <div class="game-card-body">
+                <div class="game-card-head">
+                    <span>vivorita<span class="ext">.js</span></span>
+                </div>
+                <h2>La Vivorita</h2>
+                <p>El clásico snake: comé, crecé y no te choques ni con la pared ni con vos mismo.</p>
+                <span class="game-card-cta">Jugar →</span>
+            </div>
+        </a>
+
+        <a class="game-card" href="buscaminas/index.html">
+            <div class="game-card-icon" style="--card-color:#f2a65a;">💣</div>
+            <div class="game-card-body">
+                <div class="game-card-head">
+                    <span>buscaminas<span class="ext">.js</span></span>
+                </div>
+                <h2>Buscaminas</h2>
+                <p>Descubrí todas las casillas sin pisar una mina. Tres niveles de dificultad.</p>
+                <span class="game-card-cta">Jugar →</span>
+            </div>
+        </a>
+
+        <a class="game-card" href="memoria/index.html">
+            <div class="game-card-icon" style="--card-color:#c084fc;">🧠</div>
+            <div class="game-card-body">
+                <div class="game-card-head">
+                    <span>memoria<span class="ext">.js</span></span>
+                </div>
+                <h2>Memoria</h2>
+                <p>Encontrá todas las parejas de cartas con la menor cantidad de movimientos posible.</p>
+                <span class="game-card-cta">Jugar →</span>
+            </div>
+        </a>
+
+        <a class="game-card" href="solitario/index.html">
+            <div class="game-card-icon" style="--card-color:#f2725a;">🃏</div>
+            <div class="game-card-body">
+                <div class="game-card-head">
+                    <span>solitario<span class="ext">.js</span></span>
+                </div>
+                <h2>Solitario</h2>
+                <p>El clásico Klondike de cartas. Armá las cuatro pilas por palo, de As a Rey.</p>
+                <span class="game-card-cta">Jugar →</span>
+            </div>
+        </a>
+
+        <a class="game-card" href="2048/index.html">
+            <div class="game-card-icon" style="--card-color:#7dd3fc;">🔢</div>
+            <div class="game-card-body">
+                <div class="game-card-head">
+                    <span>2048<span class="ext">.js</span></span>
+                </div>
+                <h2>2048</h2>
+                <p>Deslizá los números y combiná fichas iguales hasta llegar al 2048.</p>
+                <span class="game-card-cta">Jugar →</span>
+            </div>
+        </a>
+    </main>
+
+    <footer class="site-footer">
+        <p>Parte del <a href="https://portafolio-franco-indaburu.vercel.app/">portafolio de Franco Indaburu</a> · <a href="https://github.com/indaburufranco" target="_blank" rel="noopener">GitHub</a></p>
+    </footer>
+</body>
+</html>

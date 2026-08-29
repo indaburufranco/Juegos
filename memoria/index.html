@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memoria · Juegos de Franco Indaburu</title>
+    <meta name="description" content="Jugá al juego de memoria (memotest) online, gratis, con distintos niveles de dificultad.">
+    <meta name="theme-color" content="#12151c">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/shared.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="#juego" class="skip-link">Saltar al contenido</a>
+
+    <nav class="navbar">
+        <a href="../index.html" class="logo" aria-label="Inicio de Juegos">
+            <img src="../assets/logo.png" alt="Logo Franco Indaburu" class="logo-img">
+            <span class="logo-tag">franco<span class="path">.juegos</span></span>
+        </a>
+        <a href="../index.html" class="nav-back">← Todos los juegos</a>
+    </nav>
+
+    <main id="juego" class="game-shell">
+        <div class="game-header">
+            <span class="eyebrow">memoria.js</span>
+            <h1>🧠 Memoria</h1>
+            <p>Dá vuelta dos cartas por turno. Si coinciden, quedan descubiertas. Encontrá todas las parejas con los menos movimientos posibles.</p>
+        </div>
+
+        <div class="hud">
+            <div class="hud-item">Movimientos <strong id="moves">0</strong></div>
+            <div class="hud-item">⏱ Tiempo <strong id="timer">0</strong>s</div>
+            <div class="hud-item">Parejas <strong id="pairs">0/8</strong></div>
+        </div>
+
+        <div class="board-frame">
+            <div class="controls-row">
+                <select id="difficultySelect" class="select-control" aria-label="Dificultad">
+                    <option value="12">Fácil (12 cartas)</option>
+                    <option value="16" selected>Media (16 cartas)</option>
+                    <option value="24">Difícil (24 cartas)</option>
+                </select>
+                <button id="restartBtn" class="btn ghost" type="button">↻ Nueva partida</button>
+            </div>
+            <div id="grid" class="memory-grid"></div>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay">
+        <div class="overlay-card">
+            <h2 class="win">¡Completado! 🎉</h2>
+            <p id="overlayText">Terminaste en 0 movimientos.</p>
+            <div class="overlay-actions">
+                <button class="btn" id="overlayRestart" type="button">Jugar de nuevo</button>
+                <a class="btn ghost" href="../index.html">Volver a Juegos</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p><a href="../index.html">← Todos los juegos</a> · Parte del <a href="https://portafolio-franco-indaburu.vercel.app/">portafolio de Franco Indaburu</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

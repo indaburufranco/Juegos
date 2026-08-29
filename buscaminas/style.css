@@ -1,0 +1,50 @@
+.ms-grid {
+    display: grid;
+    gap: 3px;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.ms-cell {
+    width: 30px;
+    height: 30px;
+    background: var(--bg-elevated-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), transform 0.1s ease;
+}
+
+.ms-cell:hover:not(.revealed) { background: #2a3040; }
+.ms-cell:active:not(.revealed) { transform: scale(0.92); }
+
+.ms-cell.revealed {
+    background: var(--bg);
+    border-color: var(--border);
+    cursor: default;
+}
+
+.ms-cell.mine.revealed { background: rgba(242,114,90,0.25); }
+.ms-cell.mine-wrong { background: rgba(242,114,90,0.12); }
+
+.ms-cell.flag::after { content: "🚩"; font-size: 0.85rem; }
+.ms-cell.mine.revealed::after { content: "💣"; font-size: 0.85rem; }
+
+.ms-cell.n1 { color: #7dd3fc; }
+.ms-cell.n2 { color: #5eead4; }
+.ms-cell.n3 { color: #f2725a; }
+.ms-cell.n4 { color: #c084fc; }
+.ms-cell.n5 { color: #f2a65a; }
+.ms-cell.n6 { color: #67e8f9; }
+.ms-cell.n7 { color: #edeef2; }
+.ms-cell.n8 { color: #8b93a7; }
+
+@media (max-width: 640px) {
+    .ms-cell { width: 26px; height: 26px; font-size: 0.75rem; }
+}

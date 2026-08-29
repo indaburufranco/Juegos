@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>La Vivorita · Juegos de Franco Indaburu</title>
+    <meta name="description" content="Jugá a la vivorita (snake) clásica online, gratis y sin instalar nada.">
+    <meta name="theme-color" content="#12151c">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/shared.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="#juego" class="skip-link">Saltar al contenido</a>
+
+    <nav class="navbar">
+        <a href="../index.html" class="logo" aria-label="Inicio de Juegos">
+            <img src="../assets/logo.png" alt="Logo Franco Indaburu" class="logo-img">
+            <span class="logo-tag">franco<span class="path">.juegos</span></span>
+        </a>
+        <a href="../index.html" class="nav-back">← Todos los juegos</a>
+    </nav>
+
+    <main id="juego" class="game-shell">
+        <div class="game-header">
+            <span class="eyebrow">vivorita.js</span>
+            <h1>🐍 La Vivorita</h1>
+            <p>Usá las flechas o WASD (o deslizá el dedo en el celular) para moverte. Comé para crecer, no te choques.</p>
+        </div>
+
+        <div class="hud">
+            <div class="hud-item">Puntaje <strong id="score">0</strong></div>
+            <div class="hud-item">Récord <strong id="best">0</strong></div>
+            <div class="hud-item">Velocidad <strong id="speedLabel">Normal</strong></div>
+        </div>
+
+        <div class="board-frame">
+            <canvas id="board" width="400" height="400" aria-label="Tablero del juego"></canvas>
+            <div class="controls-row">
+                <select id="speedSelect" class="select-control" aria-label="Velocidad">
+                    <option value="140">Lenta</option>
+                    <option value="100" selected>Normal</option>
+                    <option value="70">Rápida</option>
+                </select>
+                <button id="pauseBtn" class="btn ghost" type="button">⏸ Pausar</button>
+                <button id="restartBtn" class="btn ghost" type="button">↻ Reiniciar</button>
+            </div>
+        </div>
+
+        <!-- Controles táctiles -->
+        <div class="dpad" aria-hidden="true">
+            <button class="dpad-btn dpad-up" data-dir="up" type="button">↑</button>
+            <button class="dpad-btn dpad-left" data-dir="left" type="button">←</button>
+            <button class="dpad-btn dpad-down" data-dir="down" type="button">↓</button>
+            <button class="dpad-btn dpad-right" data-dir="right" type="button">→</button>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay">
+        <div class="overlay-card">
+            <h2 class="lose" id="overlayTitle">¡Perdiste!</h2>
+            <p id="overlayText">Puntaje final: 0</p>
+            <div class="overlay-actions">
+                <button class="btn" id="overlayRestart" type="button">Jugar de nuevo</button>
+                <a class="btn ghost" href="../index.html">Volver a Juegos</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p><a href="../index.html">← Todos los juegos</a> · Parte del <a href="https://portafolio-franco-indaburu.vercel.app/">portafolio de Franco Indaburu</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
