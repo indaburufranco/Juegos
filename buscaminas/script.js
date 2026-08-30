@@ -212,6 +212,7 @@
         if (revealedCount === totalSafe) {
             gameOver = true;
             stopTimer();
+            if (window.GameAuth) window.GameAuth.saveScore('buscaminas', 'seconds', seconds, 'lower');
             statusItem.textContent = '😎 Ganaste';
             overlayTitle.textContent = '¡Ganaste! 🎉';
             overlayTitle.className = 'win';

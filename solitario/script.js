@@ -369,6 +369,7 @@
         if (total === 52) {
             gameOver = true;
             stopTimer();
+            if (window.GameAuth) window.GameAuth.saveScore('solitario', 'seconds', seconds, 'lower');
             overlayText.textContent = `Completaste el solitario en ${moves} movimientos y ${seconds}s.`;
             overlay.classList.add('show');
             announce(`¡Ganaste! Completaste el solitario en ${moves} movimientos y ${seconds} segundos.`);

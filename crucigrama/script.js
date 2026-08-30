@@ -373,6 +373,7 @@
         }
         gameOver = true;
         stopTimer();
+        if (window.GameAuth) window.GameAuth.saveScore('crucigrama', 'seconds', seconds, 'lower');
         overlayText.textContent = `Completaste el crucigrama en ${seconds}s.`;
         overlay.classList.add('show');
         announce(`¡Completaste el crucigrama en ${seconds} segundos!`);

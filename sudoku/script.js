@@ -268,6 +268,7 @@
         if (values.some((v, i) => v !== solution[i])) return;
         gameOver = true;
         stopTimer();
+        if (window.GameAuth) window.GameAuth.saveScore('sudoku', 'seconds', seconds, 'lower');
         overlayText.textContent = `Completaste el sudoku en ${seconds}s con ${mistakes} error${mistakes === 1 ? '' : 'es'}.`;
         overlay.classList.add('show');
         announce(`¡Completaste el sudoku en ${seconds} segundos!`);

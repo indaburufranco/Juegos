@@ -318,6 +318,88 @@ footer.site-footer a:hover { text-decoration: underline; }
     border: 0;
 }
 
+/* =========================================
+   CUENTAS Y PUNTAJES (GameAuth)
+========================================= */
+.auth-widget { display: flex; align-items: center; margin-left: 0.6rem; }
+
+.auth-btn { font-size: 0.82rem; padding: 0.5rem 1rem; }
+
+.auth-user { display: flex; align-items: center; gap: 0.6rem; }
+
+.auth-user-name {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--text);
+    max-width: 140px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.auth-logout {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem 0.7rem;
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition);
+}
+.auth-logout:hover, .auth-logout:focus-visible { color: var(--danger); border-color: var(--danger); }
+
+.auth-card { max-width: 360px; text-align: left; position: relative; }
+
+.auth-close {
+    position: absolute;
+    top: 0.9rem;
+    right: 0.9rem;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 1rem;
+    cursor: pointer;
+    line-height: 1;
+}
+.auth-close:hover, .auth-close:focus-visible { color: var(--text); }
+
+.auth-card h2 { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 0.3rem; }
+.auth-sub { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.2rem; }
+
+.auth-form { display: flex; flex-direction: column; gap: 0.9rem; }
+
+.auth-field { display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; color: var(--text-muted); }
+
+.auth-field input {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    background: var(--bg-elevated-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+}
+.auth-field input:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+
+.auth-error { font-size: 0.82rem; min-height: 1.1em; margin: 0; }
+
+.auth-form .btn { width: 100%; justify-content: center; }
+
+.auth-toggle { margin-top: 1.1rem; text-align: center; font-size: 0.85rem; color: var(--text-muted); }
+
+.auth-link {
+    background: none;
+    border: none;
+    color: var(--mint);
+    font-family: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+}
+
 /* Mobile */
 @media (max-width: 640px) {
     .navbar { padding: 0.8rem 1.1rem; }

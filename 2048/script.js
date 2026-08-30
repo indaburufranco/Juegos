@@ -228,6 +228,7 @@
             best = score;
             saveBest(best);
             bestEl.textContent = String(best);
+            if (window.GameAuth) window.GameAuth.saveScore('2048', 'score', best, 'higher');
         }
 
         animateMove(removed, bestMerge);

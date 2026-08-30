@@ -67,6 +67,7 @@
             best = score;
             saveBest(best);
             bestEl.textContent = String(best);
+            if (window.GameAuth) window.GameAuth.saveScore('vivorita', 'score', best, 'higher');
         }
         overlayTitle.textContent = '¡Perdiste!';
         overlayTitle.className = 'lose';

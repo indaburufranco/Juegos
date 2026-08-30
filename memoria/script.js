@@ -138,6 +138,7 @@
 
     function finishGame() {
         stopTimer();
+        if (window.GameAuth) window.GameAuth.saveScore('memoria', 'moves', moves, 'lower');
         overlayText.textContent = `Terminaste en ${moves} movimientos y ${seconds}s.`;
         overlay.classList.add('show');
         announce(`¡Completado! Terminaste en ${moves} movimientos y ${seconds} segundos.`);
