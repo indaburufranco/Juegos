@@ -13,29 +13,30 @@
             solution: ['#M#P', 'CASA', '#R#N']
         },
         media: {
-            // una sola cadena conectada: CASA-MAPA-CARA-ASA-PLATA-ANIS (antes eran
-            // 2 grupos de palabras sueltos sin relación entre sí)
+            // cadena conectada CASA-MAPA-CARA-ASA-PLATA-ANIS-ROSAS-ARO (8 palabras)
             label: 'Media',
             solution: [
-                '######', '#M####', 'CASA##', '#P####', 'CARA##',
-                '###S##', '#PLATA', '#####N', '#####I', '#####S'
+                '########', '#M######', 'CASA####', '#P######', 'CARA####',
+                '###S####', '#PLATA##', '#####N##', '#####I##', '###ROSAS',
+                '######R#', '######O#'
             ]
         },
         dificil: {
-            // columna vertebral PALABRA cruzada por 6 palabras de 4 letras (antes eran
-            // 3 copias del mismo grupito de "fácil" puestas una debajo de la otra)
+            // dos columnas vertebrales (CAMINOS y TABACOS) unidas abajo por SALIDAS,
+            // cada una cruzada por 3 palabras, más una rama extra (OLLAS). Red conectada
+            // de 10 palabras (antes eran 3 copias del mismo grupito de "fácil" en fila).
             label: 'Difícil',
             solution: [
-                '###PATO', 'CASA###', '###L###', 'CARA###', '###BOTA',
-                '###R###', '##GATA#', '#####N#', '#####I#', '#####S#'
+                'CASA##TAZA', 'A#####A###', 'MESA##BOTA', 'I#####A###', 'NIDO##CASO',
+                'O#####O##L', 'SALIDAS##L', '#########A', '#########S'
             ]
         },
         numeros: {
-            // misma cadena conectada que "Media", con dígitos en vez de letras
+            // misma estructura conectada que "Difícil", con dígitos en vez de letras
             label: 'Números',
             solution: [
-                '######', '#3####', '2048##', '#7####', '9214##',
-                '###3##', '#51706', '#####8', '#####2', '#####9'
+                '2915##7148', '4#####3###', '8034##6203', '1#####2###', '0672##0951',
+                '0#####0##8', '9074218##4', '#########3', '#########2'
             ],
             numeric: true
         }
@@ -122,14 +123,6 @@
         });
 
         slots = newSlots;
-    }
-
-    function shuffle(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-            [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        return arr;
     }
 
     function startTimer() {
@@ -228,7 +221,12 @@
 
     function renderBank() {
         bankEl.innerHTML = '';
-        const order = shuffle(words.map(w => w.id));
+        // ordenadas de menor a mayor largo (y alfabéticamente entre las del mismo largo)
+        // para que sea fácil ubicarlas; el orden no delata en qué casillero va cada una.
+        const order = words
+            .slice()
+            .sort((a, b) => a.len - b.len || a.text.localeCompare(b.text))
+            .map(w => w.id);
         order.forEach(id => {
             const word = words.find(w => w.id === id);
             const btn = document.createElement('button');
