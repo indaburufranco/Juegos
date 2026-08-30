@@ -13,22 +13,29 @@
             solution: ['#M#P', 'CASA', '#R#N']
         },
         media: {
+            // una sola cadena conectada: CASA-MAPA-CARA-ASA-PLATA-ANIS (antes eran
+            // 2 grupos de palabras sueltos sin relación entre sí)
             label: 'Media',
-            solution: ['##L###', '#JUEGO', '##N#A#', '##A#T#', '####O#', '#M#P##', 'CASAS#', '#R#Z##']
+            solution: [
+                '######', '#M####', 'CASA##', '#P####', 'CARA##',
+                '###S##', '#PLATA', '#####N', '#####I', '#####S'
+            ]
         },
         dificil: {
+            // columna vertebral PALABRA cruzada por 6 palabras de 4 letras (antes eran
+            // 3 copias del mismo grupito de "fácil" puestas una debajo de la otra)
             label: 'Difícil',
             solution: [
-                '######', '#M####', 'CAMINO', '#P##A#', '#A##D#', '####A#',
-                '######', '#M####', 'PUERTA', '#L##A#', '#A##Z#', '####A#',
-                '######', '#C####', 'ZAPATO', '#S##E#', '#A##L#', '####A#'
+                '###PATO', 'CASA###', '###L###', 'CARA###', '###BOTA',
+                '###R###', '##GATA#', '#####N#', '#####I#', '#####S#'
             ]
         },
         numeros: {
+            // misma cadena conectada que "Media", con dígitos en vez de letras
             label: 'Números',
             solution: [
-                '######', '#3####', '204815', '#7##9#', '#2##8#', '####4#',
-                '######', '#5####', '736291', '#0##4#', '#1##2#', '####0#'
+                '######', '#3####', '2048##', '#7####', '9214##',
+                '###3##', '#51706', '#####8', '#####2', '#####9'
             ],
             numeric: true
         }
