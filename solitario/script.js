@@ -11,10 +11,14 @@
     const overlay = document.getElementById('overlay');
     const overlayText = document.getElementById('overlayText');
     const overlayRestart = document.getElementById('overlayRestart');
+    const liveStatus = document.getElementById('liveStatus');
+    const boardEl = document.querySelector('.solitaire-board');
 
     const SUITS = ['S', 'H', 'D', 'C'];
     const SUIT_SYMBOL = { S: '♠', H: '♥', D: '♦', C: '♣' };
+    const SUIT_NAME = { S: 'picas', H: 'corazones', D: 'diamantes', C: 'tréboles' };
     const RANK_LABEL = { 1: 'A', 11: 'J', 12: 'Q', 13: 'K' };
+    const RANK_SPOKEN = { 1: 'As', 11: 'Jota', 12: 'Reina', 13: 'Rey' };
     const NUM_COLS = 7;
 
     let tableau, foundations, stock, waste, moves, seconds, timerId, started, gameOver;
@@ -23,6 +27,11 @@
 
     function rankLabel(rank) { return RANK_LABEL[rank] || String(rank); }
     function isRed(card) { return card.suit === 'H' || card.suit === 'D'; }
+    function cardName(card) { return `${RANK_SPOKEN[card.rank] || card.rank} de ${SUIT_NAME[card.suit]}`; }
+    function destName(dest) {
+        return dest.type === 'foundation' ? `la fundación de ${SUIT_NAME[dest.suit]}` : `la columna ${dest.col + 1}`;
+    }
+    function announce(msg) { liveStatus.textContent = msg; }
 
     function buildDeck() {
         const deck = [];
@@ -78,6 +87,7 @@
         stock = deck.slice(i).map(c => ({ ...c, faceUp: false }));
 
         render();
+        announce('Partida nueva repartida.');
     }
 
     function ensureStarted() {
@@ -93,7 +103,11 @@
     // RENDER
     // =========================================
     function createCardEl(card, meta) {
-        const el = document.createElement('div');
+        // las cartas boca arriba son interactuables (se pueden seleccionar/mover), así que
+        // son <button> reales para que el teclado y los lectores de pantalla las alcancen;
+        // las boca abajo son puramente decorativas.
+        const el = document.createElement(card.faceUp ? 'button' : 'div');
+        if (card.faceUp) el.type = 'button';
         el.className = 'card' + (card.faceUp ? (isRed(card) ? ' red' : ' black') : ' back');
         el.dataset.pile = meta.pile;
         if (meta.col !== undefined) el.dataset.col = meta.col;
@@ -105,11 +119,32 @@
                 <span class="rank">${rankLabel(card.rank)}</span>
                 <span class="suit">${SUIT_SYMBOL[card.suit]}</span>
                 <span class="suit-center">${SUIT_SYMBOL[card.suit]}</span>`;
+            el.setAttribute('aria-label', cardName(card));
             el.draggable = true;
             el.addEventListener('dragstart', onDragStart);
             el.addEventListener('dragend', onDragEnd);
+        } else {
+            el.setAttribute('aria-hidden', 'true');
         }
         return el;
+    }
+
+    // =========================================
+    // TAMAÑO RESPONSIVE DEL TABLERO
+    // =========================================
+    function fitBoard() {
+        if (!boardEl) return;
+        const style = getComputedStyle(boardEl);
+        const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const available = boardEl.clientWidth - paddingX;
+        const tableauStyle = getComputedStyle(tableauEl);
+        const gap = parseFloat(tableauStyle.columnGap || tableauStyle.gap) || 0;
+        let cardW = Math.floor((available - gap * (NUM_COLS - 1)) / NUM_COLS);
+        cardW = Math.max(34, Math.min(64, cardW));
+        const cardH = Math.round(cardW * (90 / 64));
+        boardEl.style.setProperty('--card-w', `${cardW}px`);
+        boardEl.style.setProperty('--card-h', `${cardH}px`);
+        return cardH;
     }
 
     // Animación FLIP: registra la posición de cada carta (por su id, estable durante
@@ -151,6 +186,7 @@
 
     function render() {
         const oldRects = captureRects();
+        fitBoard();
         renderStock();
         renderWaste();
         renderFoundations();
@@ -164,12 +200,16 @@
         if (stock.length > 0) {
             const back = document.createElement('div');
             back.className = 'card back';
+            back.setAttribute('aria-hidden', 'true');
             stockPile.appendChild(back);
+            stockPile.setAttribute('aria-label', `Mazo, ${stock.length} cartas, tocar para robar`);
         } else {
             const icon = document.createElement('span');
             icon.className = 'refresh-icon';
             icon.textContent = '♻';
+            icon.setAttribute('aria-hidden', 'true');
             stockPile.appendChild(icon);
+            stockPile.setAttribute('aria-label', waste.length > 0 ? 'Mazo vacío, tocar para reciclar el descarte' : 'Mazo vacío');
         }
     }
 
@@ -190,19 +230,27 @@
             if (arr.length > 0) {
                 const top = arr[arr.length - 1];
                 pileEl.appendChild(createCardEl(top, { pile: 'foundation', col: suit, index: arr.length - 1 }));
+                // la carta de arriba ya es enfocable por sí sola; la pila no necesita su propio foco
+                pileEl.removeAttribute('tabindex');
+                pileEl.removeAttribute('role');
             } else {
                 const hint = document.createElement('span');
                 hint.className = 'suit-hint';
                 hint.textContent = SUIT_SYMBOL[suit];
+                hint.setAttribute('aria-hidden', 'true');
                 pileEl.appendChild(hint);
+                // pila vacía: no hay carta-botón adentro, así que la pila misma debe ser el destino enfocable
+                pileEl.tabIndex = 0;
+                pileEl.setAttribute('role', 'button');
+                pileEl.setAttribute('aria-label', `Fundación de ${SUIT_NAME[suit]}, vacía`);
             }
         });
     }
 
     function renderTableau() {
-        const isMobile = window.matchMedia('(max-width: 640px)').matches;
-        const stepDown = isMobile ? 12 : 18;
-        const stepUp = isMobile ? 18 : 26;
+        const cardH = parseFloat(getComputedStyle(boardEl).getPropertyValue('--card-h')) || 90;
+        const stepDown = cardH * 0.2;
+        const stepUp = cardH * 0.29;
 
         tableauEl.innerHTML = '';
         tableau.forEach((col, c) => {
@@ -213,6 +261,14 @@
             colEl.addEventListener('dragleave', onDragLeave);
             colEl.addEventListener('drop', onDrop);
 
+            if (col.length === 0) {
+                // columna vacía: solo un Rey puede ir acá. No hay carta-botón adentro,
+                // así que la columna misma debe ser el destino enfocable por teclado.
+                colEl.tabIndex = 0;
+                colEl.setAttribute('role', 'button');
+                colEl.setAttribute('aria-label', `Columna ${c + 1}, vacía, solo admite un Rey`);
+            }
+
             let top = 0;
             col.forEach((card, index) => {
                 const el = createCardEl(card, { pile: 'tableau', col: c, index });
@@ -221,7 +277,7 @@
                 colEl.appendChild(el);
                 top += card.faceUp ? stepUp : stepDown;
             });
-            colEl.style.minHeight = `${Math.max(top, 90)}px`;
+            colEl.style.minHeight = `${Math.max(top, cardH)}px`;
             tableauEl.appendChild(colEl);
         });
     }
@@ -285,6 +341,7 @@
             foundations[dest.suit].push(head);
             afterRemoveFlip(sel);
             registerMove();
+            announce(`Moviste ${cardName(head)} a ${destName(dest)}.`);
             render();
             checkWin();
             return true;
@@ -297,6 +354,8 @@
             tableau[dest.col].push(...group);
             afterRemoveFlip(sel);
             registerMove();
+            const groupDesc = group.length > 1 ? `${cardName(head)} y ${group.length - 1} carta${group.length > 2 ? 's' : ''} más` : cardName(head);
+            announce(`Moviste ${groupDesc} a ${destName(dest)}.`);
             render();
             checkWin();
             return true;
@@ -312,6 +371,7 @@
             stopTimer();
             overlayText.textContent = `Completaste el solitario en ${moves} movimientos y ${seconds}s.`;
             overlay.classList.add('show');
+            announce(`¡Ganaste! Completaste el solitario en ${moves} movimientos y ${seconds} segundos.`);
         }
     }
 
@@ -352,6 +412,12 @@
         return null;
     }
 
+    function selectSource(src) {
+        selection = src;
+        highlightSelection();
+        announce(`Carta seleccionada: ${cardName(getGroup(src)[0])}. Elegí un destino, o tocá la misma carta para cancelar.`);
+    }
+
     function handleBoardClick(e) {
         if (e.target.closest('.stock')) return handleStockClick();
 
@@ -366,16 +432,17 @@
             }
             if (cardEl) {
                 const src = readSourceFromEl(cardEl);
-                if (sameSelection(src, selection)) { clearSelection(); return; }
-                if (isValidSource(src)) { selection = src; highlightSelection(); return; }
+                if (sameSelection(src, selection)) { clearSelection(); announce('Selección cancelada.'); return; }
+                if (isValidSource(src)) { selectSource(src); return; }
             }
             clearSelection();
+            announce('Ese destino no es válido. Selección cancelada.');
             return;
         }
 
         if (cardEl) {
             const src = readSourceFromEl(cardEl);
-            if (isValidSource(src)) { selection = src; highlightSelection(); }
+            if (isValidSource(src)) selectSource(src);
         }
     }
 
@@ -386,10 +453,12 @@
             waste.push(card);
             ensureStarted();
             registerMove();
+            announce(`Robaste ${cardName(card)}.`);
             render();
         } else if (waste.length > 0) {
             stock = waste.reverse().map(c => { c.faceUp = false; return c; });
             waste = [];
+            announce('Mazo reciclado.');
             render();
         }
         clearSelection();
@@ -455,11 +524,25 @@
         el.addEventListener('drop', onDrop);
     });
 
+    // las columnas/fundaciones vacías son <div role="button"> (no hay carta adentro para
+    // enfocar); esto les da la activación por teclado que un <button> real trae gratis.
+    boardEl.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const el = e.target.closest('[role="button"]');
+        if (!el) return;
+        e.preventDefault();
+        el.click();
+    });
+
     document.querySelector('.solitaire-board').addEventListener('click', handleBoardClick);
     document.querySelector('.solitaire-board').addEventListener('dblclick', handleDoubleClick);
     restartBtn.addEventListener('click', newGame);
     overlayRestart.addEventListener('click', newGame);
-    window.addEventListener('resize', () => renderTableau());
+    window.addEventListener('resize', () => {
+        fitBoard();
+        renderTableau();
+        highlightSelection();
+    });
 
     newGame();
 })();

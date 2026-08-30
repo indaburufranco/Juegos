@@ -9,6 +9,17 @@
     aspect-ratio: 3 / 4;
     perspective: 800px;
     cursor: pointer;
+    padding: 0;
+    border: none;
+    background: none;
+    display: block;
+    width: 100%;
+}
+
+.memory-card:focus-visible .memory-card-inner {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+    border-radius: 10px;
 }
 
 .memory-card-inner {

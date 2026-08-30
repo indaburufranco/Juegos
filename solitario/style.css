@@ -1,6 +1,11 @@
 .solitaire-shell { max-width: 900px; }
 
-.solitaire-board { align-items: stretch; overflow-x: auto; }
+.solitaire-board {
+    align-items: stretch;
+    overflow-x: auto;
+    --card-w: 64px;
+    --card-h: 90px;
+}
 
 .solitaire-top {
     display: flex;
@@ -13,8 +18,8 @@
 .foundations { display: flex; gap: 0.6rem; }
 
 .pile {
-    width: 64px;
-    height: 90px;
+    width: var(--card-w);
+    height: var(--card-h);
     border: 1.5px dashed var(--border);
     border-radius: 8px;
     position: relative;
@@ -29,15 +34,15 @@
 }
 
 .tableau-col {
-    width: 64px;
+    width: var(--card-w);
     flex-shrink: 0;
     position: relative;
-    min-height: 90px;
+    min-height: var(--card-h);
 }
 
 .card {
-    width: 64px;
-    height: 90px;
+    width: var(--card-w);
+    height: var(--card-h);
     border-radius: 7px;
     background: var(--bg);
     border: 1px solid var(--border);
@@ -50,22 +55,30 @@
     justify-content: flex-start;
     align-items: flex-start;
     padding: 4px 5px;
+    margin: 0;
     font-family: var(--font-mono);
     font-weight: 700;
+    color: var(--text);
     cursor: pointer;
     user-select: none;
     transition: box-shadow var(--transition), border-color var(--transition);
 }
 
-.card .rank { font-size: 0.85rem; line-height: 1; }
-.card .suit { font-size: 1.2rem; line-height: 1; margin-top: 2px; }
+.card:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+    z-index: 2;
+}
+
+.card .rank { font-size: calc(var(--card-w) * 0.135); line-height: 1; }
+.card .suit { font-size: calc(var(--card-w) * 0.19); line-height: 1; margin-top: 2px; }
 .card .suit-center {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 1.6rem;
+    font-size: calc(var(--card-w) * 0.25);
     opacity: 0.35;
 }
 
@@ -98,7 +111,23 @@
     outline-offset: 2px;
 }
 
-.stock { display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.tableau-col[role="button"]:focus-visible,
+.foundation[tabindex="0"]:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+
+.stock {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    background: none;
+    font: inherit;
+}
+.stock:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
 .stock .refresh-icon { color: var(--text-dim); font-size: 1.3rem; }
 .stock .card { position: static; }
 
@@ -109,14 +138,10 @@
     align-items: center;
     justify-content: center;
     color: var(--text-dim);
-    font-size: 1.4rem;
+    font-size: calc(var(--card-w) * 0.22);
     opacity: 0.5;
 }
 
 @media (max-width: 640px) {
-    .pile, .card, .tableau-col { width: 42px; height: 60px; }
-    .card .rank { font-size: 0.65rem; }
-    .card .suit { font-size: 0.85rem; }
-    .card .suit-center { font-size: 1.1rem; }
     .solitaire-top, .tableau { gap: 0.35rem; }
 }

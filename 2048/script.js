@@ -9,6 +9,9 @@
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayText = document.getElementById('overlayText');
     const overlayRestart = document.getElementById('overlayRestart');
+    const liveStatus = document.getElementById('liveStatus');
+
+    function announce(msg) { liveStatus.textContent = msg; }
 
     const SIZE = 4;
     const SLIDE_MS = 150; // debe coincidir con la duración de transición en style.css
@@ -82,6 +85,7 @@
         const b = addRandomTile();
         if (a) createTileEl(a, { spawn: true });
         if (b) createTileEl(b, { spawn: true });
+        announce('Partida nueva.');
     }
 
     function setupBackground() {
@@ -185,6 +189,7 @@
         const removed = [];
         let moved = false;
         let gained = 0;
+        let bestMerge = 0;
 
         getAllTiles().forEach(t => { t.mergedFrom = null; });
 
@@ -203,6 +208,7 @@
                     tile.r = nextR; tile.c = nextC; // para animar el deslizamiento hasta la celda destino
                     removed.push(tile, nextTile);
                     gained += merged.value;
+                    if (merged.value > bestMerge) bestMerge = merged.value;
                     if (merged.value >= 2048) won = true;
                     moved = true;
                 } else if (farthestR !== r || farthestC !== c) {
@@ -224,10 +230,10 @@
             bestEl.textContent = String(best);
         }
 
-        animateMove(removed);
+        animateMove(removed, bestMerge);
     }
 
-    function animateMove(removed) {
+    function animateMove(removed, bestMerge) {
         animating = true;
 
         // fase 1: desliza las fichas existentes (incluidas las que se van a fusionar) a su celda destino.
@@ -249,6 +255,7 @@
             if (spawned) createTileEl(spawned, { spawn: true });
 
             animating = false;
+            if (bestMerge > 0) announce(`Ficha ${bestMerge}. Puntaje: ${score}.`);
             checkEndConditions();
         }, SLIDE_MS);
     }
@@ -260,6 +267,7 @@
             overlayTitle.className = 'win';
             overlayText.textContent = `Puntaje: ${score}. ¡Felicitaciones!`;
             overlay.classList.add('show');
+            announce(`¡Llegaste a 2048! Puntaje: ${score}.`);
             return;
         }
         if (!canMove()) {
@@ -268,6 +276,7 @@
             overlayTitle.className = 'lose';
             overlayText.textContent = `Puntaje final: ${score}`;
             overlay.classList.add('show');
+            announce(`Sin movimientos posibles. Puntaje final: ${score}.`);
         }
     }
 

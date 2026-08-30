@@ -11,6 +11,8 @@
     const overlayTitle = document.getElementById('overlayTitle');
     const overlayText = document.getElementById('overlayText');
     const overlayRestart = document.getElementById('overlayRestart');
+    const liveStatus = document.getElementById('liveStatus');
+    const boardFrame = document.querySelector('.board-frame');
 
     const DIFFICULTIES = {
         easy: { rows: 9, cols: 9, mines: 10 },
@@ -19,6 +21,10 @@
     };
 
     let rows, cols, mineCount, board, revealedCount, flagCount, firstClick, gameOver, timerId, seconds;
+
+    function announce(msg) {
+        liveStatus.textContent = msg;
+    }
 
     function buildEmptyBoard() {
         board = [];
@@ -76,6 +82,22 @@
     }
     function stopTimer() { clearInterval(timerId); }
 
+    // =========================================
+    // TAMAÑO RESPONSIVE DEL TABLERO
+    // =========================================
+    function fitBoard() {
+        if (!boardFrame) return;
+        const style = getComputedStyle(boardFrame);
+        const paddingX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+        const available = boardFrame.clientWidth - paddingX;
+        const gap = 3;
+        const maxCell = 30;
+        const minCell = 15;
+        let cell = Math.floor((available - gap * (cols - 1)) / cols);
+        cell = Math.max(minCell, Math.min(maxCell, cell));
+        gridEl.style.setProperty('--cell-size', `${cell}px`);
+    }
+
     function newGame() {
         const cfg = DIFFICULTIES[difficultySelect.value];
         rows = cfg.rows; cols = cfg.cols; mineCount = cfg.mines;
@@ -90,6 +112,8 @@
         stopTimer();
         timerEl.textContent = '0';
         renderGrid();
+        fitBoard();
+        announce(`Partida nueva. Tablero de ${rows} por ${cols}, ${mineCount} minas.`);
     }
 
     function renderGrid() {
@@ -97,19 +121,40 @@
         gridEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
         for (let r = 0; r < rows; r++) {
             for (let c = 0; c < cols; c++) {
-                const cell = document.createElement('div');
+                const cell = document.createElement('button');
+                cell.type = 'button';
                 cell.className = 'ms-cell';
                 cell.dataset.r = r;
                 cell.dataset.c = c;
                 cell.setAttribute('role', 'gridcell');
-                cell.setAttribute('aria-label', `Casilla fila ${r + 1}, columna ${c + 1}`);
+                cell.tabIndex = (r === 0 && c === 0) ? 0 : -1;
                 gridEl.appendChild(cell);
+                updateCellLabel(r, c);
             }
         }
     }
 
     function cellEl(r, c) {
         return gridEl.children[r * cols + c];
+    }
+
+    function updateCellLabel(r, c) {
+        const cell = board[r][c];
+        const el = cellEl(r, c);
+        const pos = `fila ${r + 1}, columna ${c + 1}`;
+        if (cell.revealed) {
+            if (cell.mine) {
+                el.setAttribute('aria-label', `Casilla ${pos}, mina`);
+            } else if (cell.adjacent > 0) {
+                el.setAttribute('aria-label', `Casilla ${pos}, ${cell.adjacent} minas adyacentes`);
+            } else {
+                el.setAttribute('aria-label', `Casilla ${pos}, vacía`);
+            }
+        } else if (cell.flagged) {
+            el.setAttribute('aria-label', `Casilla ${pos}, marcada con bandera`);
+        } else {
+            el.setAttribute('aria-label', `Casilla ${pos}, sin descubrir`);
+        }
     }
 
     function updateCellView(r, c) {
@@ -132,6 +177,7 @@
         } else {
             el.textContent = '';
         }
+        updateCellLabel(r, c);
     }
 
     function reveal(r, c) {
@@ -171,6 +217,7 @@
             overlayTitle.className = 'win';
             overlayText.textContent = `Despejaste el campo en ${seconds}s.`;
             overlay.classList.add('show');
+            announce(`¡Ganaste! Despejaste el campo en ${seconds} segundos.`);
         }
     }
 
@@ -195,10 +242,15 @@
             overlayTitle.className = 'lose';
             overlayText.textContent = 'Pisaste una mina.';
             overlay.classList.add('show');
+            announce('¡Boom! Pisaste una mina. Partida terminada.');
             return;
         }
 
         reveal(r, c);
+        if (!gameOver) {
+            const adj = board[r][c].adjacent;
+            announce(adj > 0 ? `Casilla vacía con ${adj} minas adyacentes.` : 'Casilla vacía.');
+        }
         checkWin();
     }
 
@@ -210,12 +262,48 @@
         flagCount += cell.flagged ? 1 : -1;
         minesLeftEl.textContent = String(mineCount - flagCount);
         updateCellView(r, c);
+        announce(cell.flagged ? `Bandera puesta en fila ${r + 1}, columna ${c + 1}.` : `Bandera quitada en fila ${r + 1}, columna ${c + 1}.`);
     }
+
+    // =========================================
+    // NAVEGACIÓN POR TECLADO (tabindex itinerante)
+    // =========================================
+    function setRovingFocus(r, c, moveFocus) {
+        const current = gridEl.querySelector('.ms-cell[tabindex="0"]');
+        if (current) current.tabIndex = -1;
+        const el = cellEl(r, c);
+        if (!el) return;
+        el.tabIndex = 0;
+        if (moveFocus) el.focus();
+    }
+
+    const ARROW_DELTA = {
+        ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1]
+    };
+
+    gridEl.addEventListener('keydown', (e) => {
+        const el = e.target.closest('.ms-cell');
+        if (!el) return;
+        const r = Number(el.dataset.r), c = Number(el.dataset.c);
+
+        if (ARROW_DELTA[e.key]) {
+            e.preventDefault();
+            const [dr, dc] = ARROW_DELTA[e.key];
+            const nr = Math.max(0, Math.min(rows - 1, r + dr));
+            const nc = Math.max(0, Math.min(cols - 1, c + dc));
+            setRovingFocus(nr, nc, true);
+        } else if (e.key === 'f' || e.key === 'F') {
+            e.preventDefault();
+            handleFlag(r, c);
+        }
+    });
 
     gridEl.addEventListener('click', (e) => {
         const el = e.target.closest('.ms-cell');
         if (!el) return;
-        handleReveal(Number(el.dataset.r), Number(el.dataset.c));
+        const r = Number(el.dataset.r), c = Number(el.dataset.c);
+        setRovingFocus(r, c, false);
+        handleReveal(r, c);
     });
 
     gridEl.addEventListener('contextmenu', (e) => {
@@ -245,6 +333,7 @@
     restartBtn.addEventListener('click', newGame);
     overlayRestart.addEventListener('click', newGame);
     difficultySelect.addEventListener('change', newGame);
+    window.addEventListener('resize', fitBoard);
 
     newGame();
 })();

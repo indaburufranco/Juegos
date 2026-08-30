@@ -301,9 +301,34 @@ footer.site-footer a:hover { text-decoration: underline; }
 
 .overlay-actions { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; }
 
+/* =========================================
+   ACCESIBILIDAD
+========================================= */
+/* Oculta contenido visualmente pero lo deja disponible para lectores de pantalla
+   (usado por regiones aria-live que anuncian puntaje, movimientos y fin de partida) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
 /* Mobile */
 @media (max-width: 640px) {
     .navbar { padding: 0.8rem 1.1rem; }
     .logo-tag { display: none; }
-    .game-shell { margin: 1.5rem auto; }
+    .game-shell { margin: 1.5rem auto; padding: 0 0.8rem; }
+    .board-frame { padding: 0.8rem; }
+    .hud { gap: 0.5rem; }
+    .hud-item { padding: 0.4rem 0.7rem; font-size: 0.78rem; }
+}
+
+@media (max-width: 420px) {
+    .game-shell { padding: 0 0.5rem; }
+    .board-frame { padding: 0.6rem; }
 }

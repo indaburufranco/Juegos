@@ -14,6 +14,9 @@
     const overlayText = document.getElementById('overlayText');
     const overlayRestart = document.getElementById('overlayRestart');
     const dpad = document.querySelector('.dpad');
+    const liveStatus = document.getElementById('liveStatus');
+
+    function announce(msg) { liveStatus.textContent = msg; }
 
     const GRID = 20; // celdas por lado
     const CELL = canvas.width / GRID;
@@ -54,6 +57,7 @@
         clearInterval(timer);
         timer = setInterval(tick, tickMs);
         draw();
+        announce('Partida nueva. Usá las flechas para moverte.');
     }
 
     function endGame() {
@@ -68,6 +72,7 @@
         overlayTitle.className = 'lose';
         overlayText.textContent = `Puntaje final: ${score}`;
         overlay.classList.add('show');
+        announce(`Perdiste. Puntaje final: ${score}.`);
     }
 
     function tick() {
@@ -178,6 +183,7 @@
         if (!running) return;
         paused = !paused;
         pauseBtn.textContent = paused ? '▶ Continuar' : '⏸ Pausar';
+        announce(paused ? `Pausado. Puntaje: ${score}.` : 'Reanudado.');
     }
 
     pauseBtn.addEventListener('click', togglePause);

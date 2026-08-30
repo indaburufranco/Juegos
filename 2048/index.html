@@ -41,8 +41,10 @@
             <div class="controls-row">
                 <button id="restartBtn" class="btn ghost" type="button">↻ Nueva partida</button>
             </div>
-            <div id="grid" class="grid2048"></div>
+            <div id="grid" class="grid2048" role="img" aria-label="Tablero de 2048, se actualiza en tiempo real"></div>
         </div>
+
+        <p id="liveStatus" class="sr-only" role="status" aria-live="polite"></p>
     </main>
 
     <div class="overlay" id="overlay">

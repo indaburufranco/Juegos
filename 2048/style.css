@@ -4,8 +4,9 @@
     grid-template-columns: repeat(4, 1fr);
     grid-template-rows: repeat(4, 1fr);
     gap: 10px;
-    width: min(360px, 80vw);
-    height: min(360px, 80vw);
+    width: min(360px, 100%);
+    height: min(360px, 100%);
+    aspect-ratio: 1 / 1;
     background: var(--bg);
     border-radius: 8px;
     padding: 10px;

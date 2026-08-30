@@ -1,4 +1,5 @@
 .ms-grid {
+    --cell-size: 30px;
     display: grid;
     gap: 3px;
     touch-action: manipulation;
@@ -6,19 +7,27 @@
 }
 
 .ms-cell {
-    width: 30px;
-    height: 30px;
+    width: var(--cell-size);
+    height: var(--cell-size);
     background: var(--bg-elevated-2);
     border: 1px solid var(--border);
     border-radius: 4px;
     display: flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
     font-family: var(--font-mono);
-    font-size: 0.85rem;
+    font-size: calc(var(--cell-size) * 0.32);
     font-weight: 600;
+    color: var(--text);
     cursor: pointer;
     transition: background var(--transition), transform 0.1s ease;
+}
+
+.ms-cell:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 1px;
+    z-index: 1;
 }
 
 .ms-cell:hover:not(.revealed) { background: #2a3040; }
@@ -33,8 +42,8 @@
 .ms-cell.mine.revealed { background: rgba(242,114,90,0.25); }
 .ms-cell.mine-wrong { background: rgba(242,114,90,0.12); }
 
-.ms-cell.flag::after { content: "🚩"; font-size: 0.85rem; }
-.ms-cell.mine.revealed::after { content: "💣"; font-size: 0.85rem; }
+.ms-cell.flag::after { content: "🚩"; font-size: calc(var(--cell-size) * 0.42); }
+.ms-cell.mine.revealed::after { content: "💣"; font-size: calc(var(--cell-size) * 0.42); }
 
 .ms-cell.n1 { color: #7dd3fc; }
 .ms-cell.n2 { color: #5eead4; }
@@ -45,6 +54,3 @@
 .ms-cell.n7 { color: #edeef2; }
 .ms-cell.n8 { color: #8b93a7; }
 
-@media (max-width: 640px) {
-    .ms-cell { width: 26px; height: 26px; font-size: 0.75rem; }
-}

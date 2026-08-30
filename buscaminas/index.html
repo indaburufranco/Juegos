@@ -29,7 +29,7 @@
         <div class="game-header">
             <span class="eyebrow">buscaminas.js</span>
             <h1>💣 Buscaminas</h1>
-            <p>Clic izquierdo para descubrir, clic derecho (o mantener presionado en el celular) para marcar con una bandera.</p>
+            <p>Clic izquierdo para descubrir, clic derecho (o mantener presionado en el celular) para marcar con una bandera. Con teclado: flechas para moverte entre casillas, Enter o Espacio para descubrir, F para marcar bandera.</p>
         </div>
 
         <div class="hud">
@@ -49,6 +49,8 @@
             </div>
             <div id="grid" class="ms-grid" role="grid" aria-label="Tablero de buscaminas"></div>
         </div>
+
+        <p id="liveStatus" class="sr-only" role="status" aria-live="polite"></p>
     </main>
 
     <div class="overlay" id="overlay">

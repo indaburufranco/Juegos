@@ -29,7 +29,7 @@
         <div class="game-header">
             <span class="eyebrow">solitario.js</span>
             <h1>🃏 Solitario</h1>
-            <p>Tocá una carta para seleccionarla y tocá el destino para moverla (o arrastrala con el mouse). Doble clic manda una carta a su palo automáticamente. Armá las cuatro pilas de As a Rey.</p>
+            <p>Tocá una carta para seleccionarla y tocá el destino para moverla (o arrastrala con el mouse). Doble clic manda una carta a su palo automáticamente. Armá las cuatro pilas de As a Rey. Con teclado: Tab para moverte entre cartas y pilas, Enter para seleccionar o mover.</p>
         </div>
 
         <div class="hud">
@@ -43,7 +43,7 @@
             </div>
 
             <div class="solitaire-top">
-                <div id="stockPile" class="pile stock" aria-label="Mazo"></div>
+                <button type="button" id="stockPile" class="pile stock" aria-label="Mazo"></button>
                 <div id="wastePile" class="pile waste" aria-label="Descarte"></div>
                 <div class="pile-spacer"></div>
                 <div id="foundations" class="foundations">
@@ -55,6 +55,8 @@
             </div>
 
             <div id="tableau" class="tableau"></div>
+
+            <p id="liveStatus" class="sr-only" role="status" aria-live="polite"></p>
         </div>
     </main>
 
