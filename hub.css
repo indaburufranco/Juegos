@@ -30,6 +30,7 @@
 }
 
 .games-grid {
+    width: 100%;
     max-width: 1080px;
     margin: 2.5rem auto 4rem;
     padding: 0 1.5rem;
@@ -37,6 +38,7 @@
     grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
     gap: 1.4rem;
     flex: 1;
+    box-sizing: border-box;
 }
 
 .game-card {
