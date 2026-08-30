@@ -14,6 +14,7 @@
     background: none;
     display: block;
     width: 100%;
+    container-type: inline-size;
 }
 
 .memory-card:focus-visible .memory-card-inner {
@@ -43,7 +44,7 @@
     justify-content: center;
     border-radius: 10px;
     backface-visibility: hidden;
-    font-size: 1.7rem;
+    font-size: 2.6rem; /* respaldo para navegadores sin container queries */
 }
 
 .memory-card-back {
@@ -51,7 +52,14 @@
     border: 1px solid var(--border);
     color: var(--text-dim);
     font-family: var(--font-mono);
-    font-size: 1.2rem;
+    font-size: 1.8rem;
+}
+
+/* Escala el emoji/símbolo según el tamaño real de la carta (no un rem fijo), así se ve
+   grande tanto en la dificultad de 12 cartas como en la de 24. */
+@container (min-width: 1px) {
+    .memory-card-face { font-size: 48cqw; }
+    .memory-card-back { font-size: 34cqw; }
 }
 
 .memory-card-front {
@@ -67,5 +75,4 @@
 
 @media (max-width: 500px) {
     .memory-grid { gap: 0.45rem; }
-    .memory-card-face { font-size: 1.4rem; }
 }

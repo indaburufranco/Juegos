@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sudoku · Juegos de Franco Indaburu</title>
+    <meta name="description" content="Jugá al sudoku clásico online, gratis, con cuatro niveles de dificultad.">
+    <meta name="theme-color" content="#12151c">
+    <meta name="color-scheme" content="dark">
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/shared.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a href="#juego" class="skip-link">Saltar al contenido</a>
+
+    <nav class="navbar">
+        <a href="../index.html" class="logo" aria-label="Inicio de Juegos">
+            <img src="../assets/logo.png" alt="Logo Franco Indaburu" class="logo-img">
+            <span class="logo-tag">franco<span class="path">.juegos</span></span>
+        </a>
+        <a href="../index.html" class="nav-back">← Todos los juegos</a>
+    </nav>
+
+    <main id="juego" class="game-shell sudoku-shell">
+        <div class="game-header">
+            <span class="eyebrow">sudoku.js</span>
+            <h1>🔢 Sudoku</h1>
+            <p>Completá cada fila, columna y cuadro de 3×3 con los números del 1 al 9, sin repetir. Elegí un casillero y tocá un número, o usá el teclado.</p>
+        </div>
+
+        <div class="hud">
+            <div class="hud-item">⏱ Tiempo <strong id="timer">0</strong>s</div>
+            <div class="hud-item">Errores <strong id="mistakes">0</strong></div>
+        </div>
+
+        <div class="board-frame sudoku-board">
+            <div class="controls-row">
+                <select id="difficultySelect" class="select-control" aria-label="Dificultad">
+                    <option value="facil">Fácil</option>
+                    <option value="media" selected>Media</option>
+                    <option value="dificil">Difícil</option>
+                    <option value="experto">Experto</option>
+                </select>
+                <button id="restartBtn" class="btn ghost" type="button">↻ Nueva partida</button>
+            </div>
+
+            <div id="grid" class="sk-grid" role="img" aria-label="Tablero de sudoku"></div>
+
+            <div class="sk-pad" id="numberPad">
+                <button type="button" class="sk-pad-btn" data-num="1">1</button>
+                <button type="button" class="sk-pad-btn" data-num="2">2</button>
+                <button type="button" class="sk-pad-btn" data-num="3">3</button>
+                <button type="button" class="sk-pad-btn" data-num="4">4</button>
+                <button type="button" class="sk-pad-btn" data-num="5">5</button>
+                <button type="button" class="sk-pad-btn" data-num="6">6</button>
+                <button type="button" class="sk-pad-btn" data-num="7">7</button>
+                <button type="button" class="sk-pad-btn" data-num="8">8</button>
+                <button type="button" class="sk-pad-btn" data-num="9">9</button>
+                <button type="button" class="sk-pad-btn sk-erase" data-num="0" aria-label="Borrar">⌫</button>
+            </div>
+        </div>
+
+        <p id="liveStatus" class="sr-only" role="status" aria-live="polite"></p>
+    </main>
+
+    <div class="overlay" id="overlay">
+        <div class="overlay-card">
+            <h2 class="win">¡Completado! 🎉</h2>
+            <p id="overlayText">Terminaste en 0s.</p>
+            <div class="overlay-actions">
+                <button class="btn" id="overlayRestart" type="button">Jugar de nuevo</button>
+                <a class="btn ghost" href="../index.html">Volver a Juegos</a>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer">
+        <p><a href="../index.html">← Todos los juegos</a> · Parte del <a href="https://portafolio-franco-indaburu.vercel.app/">portafolio de Franco Indaburu</a></p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
