@@ -2,45 +2,233 @@
     'use strict';
 
     // =========================================
-    // DATOS DE LOS PUZZLES (verificados con un script aparte: cada fila/columna
-    // abierta de 2+ casilleros se revisó para que forme exactamente las palabras
-    // buscadas, sin uniones accidentales).
-    // '#' = casillero bloqueado, cualquier otro caracter = letra/dígito de la solución.
+    // BANCO DE PALABRAS (para las dificultades con letras). Agrupadas por largo
+    // para poder armar el pool segun la dificultad elegida.
     // =========================================
-    const PUZZLES = {
-        facil: {
-            label: 'Fácil',
-            solution: ['#M#P', 'CASA', '#R#N']
-        },
-        media: {
-            // cadena conectada CASA-MAPA-CARA-ASA-PLATA-ANIS-ROSAS-ARO (8 palabras)
-            label: 'Media',
-            solution: [
-                '########', '#M######', 'CASA####', '#P######', 'CARA####',
-                '###S####', '#PLATA##', '#####N##', '#####I##', '###ROSAS',
-                '######R#', '######O#'
-            ]
-        },
-        dificil: {
-            // dos columnas vertebrales (CAMINOS y TABACOS) unidas abajo por SALIDAS,
-            // cada una cruzada por 3 palabras, más una rama extra (OLLAS). Red conectada
-            // de 10 palabras (antes eran 3 copias del mismo grupito de "fácil" en fila).
-            label: 'Difícil',
-            solution: [
-                'CASA##TAZA', 'A#####A###', 'MESA##BOTA', 'I#####A###', 'NIDO##CASO',
-                'O#####O##L', 'SALIDAS##L', '#########A', '#########S'
-            ]
-        },
-        numeros: {
-            // misma estructura conectada que "Difícil", con dígitos en vez de letras
-            label: 'Números',
-            solution: [
-                '2915##7148', '4#####3###', '8034##6203', '1#####2###', '0672##0951',
-                '0#####0##8', '9074218##4', '#########3', '#########2'
-            ],
-            numeric: true
-        }
+    const WORD_POOL = {
+        3: ['SOL', 'MAR', 'PAN', 'OSO', 'RIO', 'LUZ', 'PEZ', 'REY', 'VOZ', 'ARO', 'ALA', 'OLA', 'UVA', 'AVE', 'RED', 'SAL', 'ROL', 'GAS'],
+        4: ['CASA', 'MESA', 'GATO', 'PATO', 'LUNA', 'ROSA', 'TELA', 'RATA', 'BOTA', 'TAZA', 'CASO', 'NIDO', 'MULA', 'PISO', 'LOMA', 'ARCO', 'SOFA', 'OJOS', 'IDEA', 'OLLA', 'ASNO', 'PESO', 'VINO', 'LAGO', 'RANA', 'CARA', 'MAPA', 'LATA', 'TREN', 'FLOR'],
+        5: ['PLATA', 'TABLA', 'LIBRO', 'NORTE', 'PLAYA', 'PLAZA', 'FRUTA', 'CIELO', 'DEDOS', 'PATOS', 'GATOS', 'CARTA', 'MONTE', 'CAMPO', 'TORRE', 'BARCO', 'COCHE', 'LECHE', 'NOCHE', 'VERDE', 'MUNDO', 'BANCO', 'ROSAS', 'OLLAS'],
+        6: ['PUERTA', 'CAMISA', 'FIESTA', 'BOSQUE', 'CAMINO', 'ZAPATO', 'ESPEJO', 'PUEBLO', 'NUMERO', 'MUSICA', 'TEATRO', 'ANIMAL', 'PLANTA', 'VECINO', 'COCINA', 'TABACO'],
+        7: ['CAMINOS', 'TABACOS', 'SALIDAS', 'VENTANA', 'CUCHARA', 'BOTELLA', 'PALABRA', 'ZAPATOS', 'MANZANA', 'ESCUELA', 'VESTIDO', 'PAISAJE', 'CORREOS']
     };
+
+    function poolForLengths(lengths) {
+        return lengths.flatMap(len => WORD_POOL[len]);
+    }
+
+    // pool de "palabras" numericas: codigos de digitos al azar, sin repetidos, con
+    // largos variados (no hace falta que "signifiquen" algo, alcanza con que no se repitan)
+    function generateDigitPool() {
+        const lengths = [3, 4, 4, 4, 5, 5, 6, 6, 7];
+        const seen = new Set();
+        const pool = [];
+        while (pool.length < 40) {
+            const len = lengths[Math.floor(Math.random() * lengths.length)];
+            let s = '';
+            for (let i = 0; i < len; i++) s += String(Math.floor(Math.random() * 10));
+            if (seen.has(s)) continue;
+            seen.add(s);
+            pool.push(s);
+        }
+        return pool;
+    }
+
+    const DIFFICULTY = {
+        facil: { label: 'Fácil', target: 5, pool: () => poolForLengths([3, 4]) },
+        media: { label: 'Media', target: 8, pool: () => poolForLengths([3, 4, 5]) },
+        dificil: { label: 'Difícil', target: 13, pool: () => poolForLengths([3, 4, 5, 6, 7]) },
+        numeros: { label: 'Números', target: 12, pool: generateDigitPool }
+    };
+
+    // =========================================
+    // GENERADOR DE CRUCIGRAMAS
+    // Arma el tablero colocando palabras una por una: la primera (la más larga) va
+    // sola, y cada palabra siguiente SIEMPRE se coloca cruzando a una ya puesta (por
+    // construcción, el resultado queda todo conectado en una sola red, nunca grupos
+    // sueltos). Se valida cada intento de colocación para no generar palabras "basura"
+    // por accidente (dos palabras tocándose sin querer).
+    // =========================================
+    function cellKey(r, c) { return r + ',' + c; }
+
+    function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function attemptGeneration(wordPool, targetCount) {
+        const grid = new Map();
+        const placed = [];
+        const getCell = (r, c) => {
+            const v = grid.get(cellKey(r, c));
+            return v === undefined ? null : v;
+        };
+
+        function canPlace(word, r, c, dir) {
+            const len = word.length;
+            const before = dir === 'H' ? [r, c - 1] : [r - 1, c];
+            const after = dir === 'H' ? [r, c + len] : [r + len, c];
+            if (getCell(before[0], before[1]) !== null) return null;
+            if (getCell(after[0], after[1]) !== null) return null;
+            let crossings = 0;
+            for (let i = 0; i < len; i++) {
+                const rr = dir === 'H' ? r : r + i;
+                const cc = dir === 'H' ? c + i : c;
+                const existing = getCell(rr, cc);
+                if (existing !== null) {
+                    if (existing !== word[i]) return null;
+                    crossings++;
+                } else {
+                    // celda nueva: si tiene un vecino perpendicular ocupado, la palabra
+                    // quedaría pegada a otra sin que sea un cruce real -> invalido
+                    const p1 = dir === 'H' ? [rr - 1, cc] : [rr, cc - 1];
+                    const p2 = dir === 'H' ? [rr + 1, cc] : [rr, cc + 1];
+                    if (getCell(p1[0], p1[1]) !== null) return null;
+                    if (getCell(p2[0], p2[1]) !== null) return null;
+                }
+            }
+            return { crossings };
+        }
+
+        function place(word, r, c, dir) {
+            const len = word.length;
+            for (let i = 0; i < len; i++) {
+                const rr = dir === 'H' ? r : r + i;
+                const cc = dir === 'H' ? c + i : c;
+                grid.set(cellKey(rr, cc), word[i]);
+            }
+            placed.push({ word, r, c, dir });
+        }
+
+        const pool = shuffle(wordPool.slice());
+        const maxLen = Math.max(...pool.map(w => w.length));
+        const seedCandidates = pool.filter(w => w.length === maxLen);
+        const seed = seedCandidates[Math.floor(Math.random() * seedCandidates.length)];
+        place(seed, 0, 0, 'H');
+        const used = new Set([seed]);
+
+        const remainingPool = shuffle(pool.filter(w => w !== seed));
+        let cursor = 0;
+        let stagnant = 0;
+        const maxStagnant = remainingPool.length + 5;
+
+        while (placed.length < targetCount && stagnant < maxStagnant && remainingPool.length > 0) {
+            const cand = remainingPool[cursor % remainingPool.length];
+            cursor++;
+            if (used.has(cand)) { stagnant++; continue; }
+
+            const options = [];
+            for (const p of placed) {
+                for (let pi = 0; pi < p.word.length; pi++) {
+                    const letter = p.word[pi];
+                    for (let ci = 0; ci < cand.length; ci++) {
+                        if (cand[ci] !== letter) continue;
+                        let r, c, dir;
+                        if (p.dir === 'H') { dir = 'V'; r = p.r - ci; c = p.c + pi; }
+                        else { dir = 'H'; r = p.r + pi; c = p.c - ci; }
+                        const res = canPlace(cand, r, c, dir);
+                        if (res) options.push({ r, c, dir, crossings: res.crossings });
+                    }
+                }
+            }
+
+            if (options.length > 0) {
+                const maxCross = Math.max(...options.map(o => o.crossings));
+                const top = options.filter(o => o.crossings === maxCross);
+                const choice = top[Math.floor(Math.random() * top.length)];
+                place(cand, choice.r, choice.c, choice.dir);
+                used.add(cand);
+                stagnant = 0;
+            } else {
+                stagnant++;
+            }
+        }
+
+        const minAcceptable = Math.max(4, Math.ceil(targetCount * 0.6));
+        if (placed.length < minAcceptable) return null;
+
+        let minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+        for (const key of grid.keys()) {
+            const [r, c] = key.split(',').map(Number);
+            if (r < minR) minR = r; if (r > maxR) maxR = r;
+            if (c < minC) minC = c; if (c > maxC) maxC = c;
+        }
+        const outRows = maxR - minR + 1;
+        const outCols = maxC - minC + 1;
+        const outCells = Array.from({ length: outRows }, () =>
+            Array.from({ length: outCols }, () => ({ open: false, answer: null, value: '', slotIds: [] })));
+        for (const [key, letter] of grid.entries()) {
+            const [r, c] = key.split(',').map(Number);
+            outCells[r - minR][c - minC] = { open: true, answer: letter, value: '', slotIds: [] };
+        }
+        return { rows: outRows, cols: outCols, cells: outCells };
+    }
+
+    // deriva las "slots" (corridas de >=2 celdas abiertas) a partir de la grilla de celdas
+    function deriveSlots(gridRows, gridCols, gridCells) {
+        const isOpen = (r, c) => r >= 0 && r < gridRows && c >= 0 && c < gridCols && gridCells[r][c].open;
+        const newSlots = [];
+        let uid = 0;
+        for (let r = 0; r < gridRows; r++) {
+            let c = 0;
+            while (c < gridCols) {
+                if (isOpen(r, c) && !isOpen(r, c - 1)) {
+                    let len = 0;
+                    while (isOpen(r, c + len)) len++;
+                    if (len >= 2) {
+                        const slotCells = []; let answer = '';
+                        for (let i = 0; i < len; i++) { slotCells.push([r, c + i]); answer += gridCells[r][c + i].answer; }
+                        newSlots.push({ id: uid++, dir: 'H', r, c, len, cells: slotCells, answer, filled: false });
+                    }
+                    c += Math.max(len, 1);
+                } else c++;
+            }
+        }
+        for (let c = 0; c < gridCols; c++) {
+            let r = 0;
+            while (r < gridRows) {
+                if (isOpen(r, c) && !isOpen(r - 1, c)) {
+                    let len = 0;
+                    while (isOpen(r + len, c)) len++;
+                    if (len >= 2) {
+                        const slotCells = []; let answer = '';
+                        for (let i = 0; i < len; i++) { slotCells.push([r + i, c]); answer += gridCells[r + i][c].answer; }
+                        newSlots.push({ id: uid++, dir: 'V', r, c, len, cells: slotCells, answer, filled: false });
+                    }
+                    r += Math.max(len, 1);
+                } else r++;
+            }
+        }
+        newSlots.forEach(slot => slot.cells.forEach(([r, c]) => gridCells[r][c].slotIds.push(slot.id)));
+        return newSlots;
+    }
+
+    function generateCrossword(wordPool, targetCount, maxTries) {
+        for (let t = 0; t < maxTries; t++) {
+            const result = attemptGeneration(wordPool, targetCount);
+            if (result) {
+                result.slots = deriveSlots(result.rows, result.cols, result.cells);
+                return result;
+            }
+        }
+        return null;
+    }
+
+    // red de seguridad por si, contra todo pronóstico, el generador no logra armar
+    // nada razonable (con el banco de palabras actual no debería pasar nunca)
+    function buildFallbackPuzzle() {
+        const rowsStr = ['#M#P', 'CASA', '#R#N'];
+        const r = rowsStr.length, c = rowsStr[0].length;
+        const cellsOut = Array.from({ length: r }, (_, ri) =>
+            Array.from({ length: c }, (_, ci) => {
+                const ch = rowsStr[ri][ci];
+                return { open: ch !== '#', answer: ch !== '#' ? ch : null, value: '', slotIds: [] };
+            }));
+        return { rows: r, cols: c, cells: cellsOut, slots: deriveSlots(r, c, cellsOut) };
+    }
 
     const gridEl = document.getElementById('grid');
     const bankEl = document.getElementById('wordBank');
@@ -58,72 +246,6 @@
     function announce(msg) { liveStatus.textContent = msg; }
 
     let rows, cols, cells, slots, words, selectedWordId, placedCount, seconds, timerId, started, gameOver;
-
-    // =========================================
-    // DERIVA LAS "SLOTS" (corridas de >=2 celdas abiertas) A PARTIR DE LA SOLUCIÓN
-    // =========================================
-    function buildFromSolution(solution) {
-        rows = solution.length;
-        cols = solution[0].length;
-        cells = [];
-        for (let r = 0; r < rows; r++) {
-            const row = [];
-            for (let c = 0; c < cols; c++) {
-                const ch = solution[r][c];
-                row.push({ open: ch !== '#', answer: ch !== '#' ? ch : null, value: '', slotIds: [] });
-            }
-            cells.push(row);
-        }
-
-        const isOpen = (r, c) => r >= 0 && r < rows && c >= 0 && c < cols && cells[r][c].open;
-        const newSlots = [];
-        let uid = 0;
-
-        // horizontales
-        for (let r = 0; r < rows; r++) {
-            let c = 0;
-            while (c < cols) {
-                if (isOpen(r, c) && !isOpen(r, c - 1)) {
-                    let len = 0;
-                    while (isOpen(r, c + len)) len++;
-                    if (len >= 2) {
-                        const slotCells = [];
-                        let answer = '';
-                        for (let i = 0; i < len; i++) { slotCells.push([r, c + i]); answer += cells[r][c + i].answer; }
-                        newSlots.push({ id: uid++, dir: 'H', r, c, len, cells: slotCells, answer, filled: false });
-                    }
-                    c += Math.max(len, 1);
-                } else {
-                    c++;
-                }
-            }
-        }
-        // verticales
-        for (let c = 0; c < cols; c++) {
-            let r = 0;
-            while (r < rows) {
-                if (isOpen(r, c) && !isOpen(r - 1, c)) {
-                    let len = 0;
-                    while (isOpen(r + len, c)) len++;
-                    if (len >= 2) {
-                        const slotCells = [];
-                        let answer = '';
-                        for (let i = 0; i < len; i++) { slotCells.push([r + i, c]); answer += cells[r + i][c].answer; }
-                        newSlots.push({ id: uid++, dir: 'V', r, c, len, cells: slotCells, answer, filled: false });
-                    }
-                    r += Math.max(len, 1);
-                } else {
-                    r++;
-                }
-            }
-        }
-
-        newSlots.forEach(slot => {
-            slot.cells.forEach(([r, c]) => cells[r][c].slotIds.push(slot.id));
-        });
-
-        slots = newSlots;
-    }
 
     function startTimer() {
         stopTimer();
@@ -153,8 +275,16 @@
     // JUEGO NUEVO
     // =========================================
     function newGame() {
-        const puzzle = PUZZLES[difficultySelect.value];
-        buildFromSolution(puzzle.solution);
+        const config = DIFFICULTY[difficultySelect.value];
+        const pool = config.pool();
+        const generated = generateCrossword(pool, config.target, 60)
+            || generateCrossword(pool, Math.max(4, Math.ceil(config.target * 0.7)), 60);
+        const result = generated || buildFallbackPuzzle();
+
+        rows = result.rows;
+        cols = result.cols;
+        cells = result.cells;
+        slots = result.slots;
         words = slots.map(s => ({ id: s.id, text: s.answer, len: s.len, used: false }));
         selectedWordId = null;
         placedCount = 0;
@@ -169,7 +299,7 @@
         renderGrid();
         fitBoard();
         renderBank();
-        announce(`Partida nueva, dificultad ${puzzle.label}. ${words.length} palabras para colocar.`);
+        announce(`Partida nueva, dificultad ${config.label}. ${words.length} palabras para colocar.`);
     }
 
     // =========================================
